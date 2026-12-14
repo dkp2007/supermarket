@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supermart Grocery Sales Dashboard · Sapphire IQ</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="grad-bar"></div>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="logo"><img src="__LOGO__" alt="" width="40" height="40"></span>
+    <div>
+      <h1>Supermart Grocery Sales Dashboard</h1>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="pill market"><span class="dot" aria-hidden="true"></span><span><b>Tamil Nadu</b><br><em>market</em></span></div>
+    <div class="pill"><span><b id="periodLabel">Jan 2015 – Dec 2018</b><br><em>data period</em></span></div>
+    <button class="btn" id="resetBtn" type="button">Reset filters</button>
+    <button class="btn ghost no-print" id="printBtn" type="button">Print</button>
+  </div>
+</header>
+
+<section class="filters no-print" aria-label="Global filters">
+  <div class="field"><label for="fYear">Year</label><select id="fYear"></select></div>
+  <div class="field"><label for="fMonth">Month</label><select id="fMonth"></select></div>
+  <div class="field"><label for="fCategory">Category</label><select id="fCategory"></select></div>
+  <div class="field"><label for="fSub">Sub Category</label><select id="fSub"></select></div>
+  <div class="field"><label for="fRegion">Region</label><select id="fRegion"></select></div>
+  <div class="field"><label for="fCity">City</label><select id="fCity"></select></div>
+  <div class="field"><label for="fBand">Discount band</label><select id="fBand"></select></div>
+</section>
+
+<div class="chips" id="chips" aria-live="polite"></div>
+
+<nav class="tabs no-print" role="tablist" aria-label="Dashboard objectives">
+  <button class="tab" role="tab" id="tabbtn-1" aria-controls="tab-1" aria-selected="true" data-tab="1">1 · Overall sales</button>
+  <button class="tab" role="tab" id="tabbtn-2" aria-controls="tab-2" aria-selected="false" data-tab="2">2 · Product performance</button>
+  <button class="tab" role="tab" id="tabbtn-3" aria-controls="tab-3" aria-selected="false" data-tab="3">3 · Profit &amp; discount</button>
+  <button class="tab" role="tab" id="tabbtn-4" aria-controls="tab-4" aria-selected="false" data-tab="4">4 · Geography</button>
+</nav>
+
+<main>
+  <div class="banner" id="noDataBanner">No data for this selection. Remove a filter chip to see results again.</div>
+
+  <!-- ============ TAB 1 ============ -->
+  <section class="tab-panel active" id="tab-1" role="tabpanel" aria-labelledby="tabbtn-1">
+    <div class="section-head">
+      <div>
+        <h2>How is the overall grocery business performing?</h2>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><span>Total sales</span><strong id="kpiSales">–</strong><em id="kpiSalesSub">–</em></div>
+      <div class="kpi"><span>Total profit</span><strong id="kpiProfit">–</strong><em id="kpiProfitSub">–</em></div>
+      <div class="kpi"><span>Profit margin</span><strong id="kpiMargin">–</strong><em id="kpiMarginSub">–</em></div>
+      <div class="kpi"><span>Orders</span><strong id="kpiOrders">–</strong><em id="kpiOrdersSub">–</em></div>
+      <div class="kpi"><span>Average order value</span><strong id="kpiAov">–</strong><em id="kpiAovSub">–</em></div>
+      <div class="kpi"><span>Average discount</span><strong id="kpiDisc">–</strong><em id="kpiDiscSub">–</em></div>
+    </div>
+
+    <div class="grid g-2a">
+      <article class="card chart-h260" id="cardCatDonut">
+        <div class="card-head">
+          <h3>Which categories bring in the most money</h3>
+          <p>Each category's share of total sales. Hover a slice for value and share; click to filter.</p>
+        </div>
+        <div class="chart-box"><canvas id="catDonut" role="img" aria-label="Category share of sales donut chart"></canvas><div class="empty">No data for this selection</div></div>
+        <div class="legend" id="catLegend"></div>
+      </article>
+      <article class="card chart-h260">
+        <div class="card-head">
+          <h3>Which regions sell the most</h3>
+          <p>Sales by region, ranked. Margins are near-identical, so the gap is volume.</p>
+        </div>
+        <div class="chart-box"><canvas id="regionBar" role="img" aria-label="Sales by region bar chart"></canvas><div class="empty">No data for this selection</div></div>
+        <p class="note" id="regionNote"></p>
+      </article>
+    </div>
+
+    <div class="grid g-2a" style="margin-top:12px">
+      <article class="card chart-h220">
+        <div class="card-head" style="display:flex;align-items:flex-start;gap:8px">
+          <div>
+            <h3>How sales move through the year</h3>
+            <p id="trendSub">Monthly sales, every month in the data period. Click a point to filter by that year.</p>
+          </div>
+          <div class="card-tools">
+            <div class="switch" role="group" aria-label="Trend view">
+              <button type="button" data-trend="monthly" aria-pressed="true">Monthly</button>
+              <button type="button" data-trend="yearly" aria-pressed="false">Compare years</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="trendChart" role="img" aria-label="Sales over time line chart"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+      <article class="card chart-h220">
+        <div class="card-head">
+          <h3>Sales and profit by year</h3>
+          <p>Both grow every year. Profit keeps pace with sales.</p>
+        </div>
+        <div class="chart-box"><canvas id="yearBar" role="img" aria-label="Sales and profit by year bar chart"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+    </div>
+
+    <div class="insight">
+      <div class="badge" aria-hidden="true">i</div>
+      <div><h4>What the data says</h4><p id="ins1">–</p></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2 ============ -->
+  <section class="tab-panel" id="tab-2" role="tabpanel" aria-labelledby="tabbtn-2" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Which products and categories are driving sales and profit?</h2>
+      </div>
+    </div>
+
+    <div class="grid g-2">
+      <article class="card chart-h260">
+        <div class="card-head" style="display:flex;align-items:flex-start;gap:8px">
+          <div>
+            <h3 id="catDrillTitle">Sales by category</h3>
+            <p id="catDrillSub">Click a category to see its sub-categories.</p>
+          </div>
+          <div class="card-tools"><button class="btn ghost" id="drillBack" type="button" style="display:none;padding:4px 9px;font-size:10.6px">← All categories</button></div>
+        </div>
+        <div class="chart-box"><canvas id="catDrill" role="img" aria-label="Sales by category with sub-category drill-down"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+      <article class="card chart-h260">
+        <div class="card-head">
+          <h3>Top 10 sub-categories by sales</h3>
+          <p>The 23 sub-categories, longest bar first. Only the top 10 are shown.</p>
+        </div>
+        <div class="chart-box"><canvas id="topSubs" role="img" aria-label="Top 10 sub-categories by sales"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+    </div>
+
+    <div class="grid g-2a" style="margin-top:12px">
+      <article class="card chart-h300">
+        <div class="card-head">
+          <h3>High sales, low profit — where to look</h3>
+          <p>Each dot is a sub-category. Sales on the bottom axis, profit margin on the side. The shaded corner is above-median sales with below-average margin.</p>
+        </div>
+        <div class="chart-box"><canvas id="subScatter" role="img" aria-label="Sub-category sales versus profit margin scatter plot"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h3>Sub-categories flagged for review</h3>
+          <p>Above-median sales but margin below the business average. Click a row to filter.</p>
+        </div>
+        <div class="scroll"><table class="mini" id="qTable">
+          <thead><tr><th>Sub-category</th><th class="num">Sales</th><th class="num">Margin</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="note" id="qNote"></p>
+      </article>
+    </div>
+
+    <div class="insight">
+      <div class="badge" aria-hidden="true">i</div>
+      <div><h4>What the data says</h4><p id="ins2">–</p></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3 ============ -->
+  <section class="tab-panel" id="tab-3" role="tabpanel" aria-labelledby="tabbtn-3" hidden>
+    <div class="section-head">
+      <div>
+        <h2>How are discounts and profit related to business performance?</h2>
+      </div>
+    </div>
+
+    <div class="grid g-2">
+      <article class="card chart-h220">
+        <div class="card-head">
+          <h3>Profit by category</h3>
+          <p>Absolute profit in rupees. Hover to see the margin.</p>
+        </div>
+        <div class="chart-box"><canvas id="profitCat" role="img" aria-label="Profit by category"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+      <article class="card chart-h220">
+        <div class="card-head">
+          <h3>Profit by region</h3>
+          <p>Absolute profit in rupees, ranked. North has 1 order only.</p>
+        </div>
+        <div class="chart-box"><canvas id="profitRegion" role="img" aria-label="Profit by region"></canvas><div class="empty">No data for this selection</div></div>
+        <p class="note">North has only 1 order and is not comparable.</p>
+      </article>
+    </div>
+
+    <div class="grid g-2b" style="margin-top:12px">
+      <article class="card chart-h260">
+        <div class="card-head">
+          <h3>Does a bigger discount mean less profit?</h3>
+          <p id="discSub">A sample of orders: discount on the bottom axis, profit on the side. The dotted line is the trend.</p>
+        </div>
+        <div class="chart-box"><canvas id="discScatter" role="img" aria-label="Discount versus profit scatter plot"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+      <article class="card chart-h260">
+        <div class="card-head">
+          <h3>Sales, profit and margin by discount band</h3>
+          <p>Bars are sales and profit in lakh; the line is profit margin %. Margin barely moves.</p>
+        </div>
+        <div class="chart-box"><canvas id="bandChart" role="img" aria-label="Sales, profit and margin by discount band"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+    </div>
+
+    <div class="insight">
+      <div class="badge" aria-hidden="true">i</div>
+      <div><h4>What the data says</h4><p id="ins3">–</p></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 4 ============ -->
+  <section class="tab-panel" id="tab-4" role="tabpanel" aria-labelledby="tabbtn-4" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Which locations are contributing most to the business?</h2>
+      </div>
+    </div>
+
+    <div class="grid g-2a">
+      <article class="card chart-h300">
+        <div class="card-head" style="display:flex;align-items:flex-start;gap:8px">
+          <div>
+            <h3>City league table</h3>
+            <p id="citySub">All 24 cities ranked by sales. Switch the measure to compare.</p>
+          </div>
+          <div class="card-tools">
+            <div class="switch" role="group" aria-label="City metric">
+              <button type="button" data-metric="sales" aria-pressed="true">Sales</button>
+              <button type="button" data-metric="profit" aria-pressed="false">Profit</button>
+              <button type="button" data-metric="margin" aria-pressed="false">Margin %</button>
+              <button type="button" data-metric="orders" aria-pressed="false">Orders</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="cityChart" role="img" aria-label="Cities ranked by the chosen measure"></canvas><div class="empty">No data for this selection</div></div>
+        <p class="note" id="cityNote"></p>
+      </article>
+      <article class="card chart-h300">
+        <div class="card-head">
+          <h3>High sales, low profit cities</h3>
+          <p>Sales on the bottom axis, margin on the side. The shaded corner needs a pricing review.</p>
+        </div>
+        <div class="chart-box"><canvas id="cityScatter" role="img" aria-label="City sales versus margin scatter plot"></canvas><div class="empty">No data for this selection</div></div>
+      </article>
+    </div>
+
+    <div class="grid g-2a" style="margin-top:12px">
+      <article class="card">
+        <div class="card-head">
+          <h3>Sales by region and category</h3>
+          <p>Darker cell = more sales. Each cell shows sales in lakh. Click a cell to filter by region.</p>
+        </div>
+        <div class="heat" id="heatmap"></div>
+        <p class="note" id="heatNote">North has only 1 order and is not comparable.</p>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h3>Cities flagged for review</h3>
+          <p>Above-median sales, margin below the business average. Click a row to filter.</p>
+        </div>
+        <div class="scroll"><table class="mini" id="cityTable">
+          <thead><tr><th>City</th><th class="num">Sales</th><th class="num">Margin</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="note" id="cityTableNote"></p>
+      </article>
+    </div>
+
+    <div class="insight">
+      <div class="badge" aria-hidden="true">i</div>
+      <div><h4>What the data says</h4><p id="ins4">–</p></div>
+    </div>
+  </section>
+</main>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>/*__CHARTJS__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
